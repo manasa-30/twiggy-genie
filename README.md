@@ -69,7 +69,7 @@ The optional agent uses an OpenAI-compatible Chat Completions API with server-si
 - 2026-12-25: MCP tools expose typed input/output schemas; empty-cart responses, confirmation replay rejection, and the official SDK client check passed.
 - 2026-12-25: one local test order advanced through `PLACED`, `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY`, and `DELIVERED`; auth rate limiting was verified.
 - 2026-12-25: Hyderabad vegetarian, peanut-free, spicy search returned Veg Dum Biryani (Special) at ₹272 with ₹286 total; all returned dishes met the tested filters.
-- 2026-12-25: a scan of all 9 reachable Git commits found no common API-key patterns; `.env` is ignored and untracked.
+- 2026-12-25: the reachable Git history was scanned for common API-key patterns and no matches were found; `.env` is ignored and untracked.
 
 
 
