@@ -31,11 +31,11 @@ A typical manual test: obtain a token, call `get_menu` for `R001`, add `D0001`, 
 
 ## Safety and calculations
 
-Vegetarian/Jain/allergen checks run in the backend at add-to-cart and checkout. Missing allergen arrays are rejected. Closed restaurants are rejected at preview and checkout. The default budget applies at preview. Delivery charge is currently 5% of subtotal (rounded to rupees). ETA uses max dish preparation time plus Haversine distance travel time at 20 km/h plus a 5 minute handoff. Profile latitude/longitude are used when supplied; otherwise the documented city-center coordinate for the six dataset cities is used, with a 25 minute fallback for unknown cities. Orders above ₹2,000 require an explicit high-value confirmation flag from the placement action.
+Vegetarian/Jain/allergen checks run in the backend at add-to-cart and checkout. Missing allergen arrays are rejected. Closed restaurants are rejected at preview and checkout. The default budget applies at preview and is rechecked at placement. Delivery charge is currently 5% of subtotal (rounded to rupees). ETA uses max dish preparation time plus Haversine distance travel time at 20 km/h plus a 5 minute handoff. Profile latitude/longitude are used when supplied; otherwise the documented city-center coordinate for the six dataset cities is used, with a 25 minute fallback for unknown cities. Orders above ₹2,000 require an explicit high-value confirmation flag from the placement action. `GET /api/dishes` supports structured search and safety filters; restaurant search includes safe matching dishes and ETA.
 
 ## Evaluation
 
-Run `npm run eval`. It processes the first 25 real intents through `/api/agent/chat`, creates a fresh user through `/api/eval/token` for every case, checks expected clarification/preview behavior, reads the actual cart and orders, and records tool calls and latency. The latest run is saved at `reports/evaluation-latest.json`. Observed run: 25 total, 0 successful, 0 failed, 25 not run because `LLM_API_KEY` was not configured. Success rate, averages, and cost are null because no agent cases ran. Provider cost remains null when the compatible API does not return usage.
+Run `npm run eval`. It processes the first 25 real intents through `/api/agent/chat`, creates a fresh user through `/api/eval/token` for every case, checks expected clarification/preview behavior, reads the actual cart and orders, and records tool calls, latency, provider token usage and estimated cost when prices are configured. The latest run is saved at `reports/evaluation-latest.json`. Observed run: 25 total, 0 successful, 0 failed, 25 not run because `LLM_API_KEY` was not configured. No success metrics are inferred. Set `LLM_INPUT_PRICE_PER_1M` and `LLM_OUTPUT_PRICE_PER_1M` for estimated USD cost; usage is recorded when the provider returns it.
 
 ## Deployment
 
@@ -43,7 +43,7 @@ Deploy the API and MCP service behind HTTPS with a managed MongoDB URI, strong J
 
 ## Known limitations
 
-The deterministic chat fallback is not multi-turn capable. The streaming agent supports a rolling browser conversation, but an LLM provider key is required and has not been supplied here. The 25-intent agent evaluation has not been run in this workspace because dependencies and an LLM key are unavailable. Live status is exposed through SSE and an interval simulator. Verify MCP SDK interoperability against your chosen Inspector/client version before deployment.
+The deterministic browser fallback supports budget, ETA, spice and diet constraints, item quantity edits, cart review, preview and explicit order confirmation. The optional streaming agent calls the same authenticated MCP server using the current user bearer token. An LLM provider key is required for live model responses and has not been supplied here. The 25-intent agent evaluation remains not run for that reason. Live status is exposed through SSE and an interval simulator.
 
 
 

@@ -1,6 +1,6 @@
 import "./config.js";
 import express from "express"; import cors from "cors"; import bcrypt from "bcryptjs"; import jwt from "jsonwebtoken"; import { z } from "zod"; import crypto from "node:crypto"; import mongoose from "mongoose";
-import {User,Restaurant,Dish,Cart,Order,Confirmation} from "./models/index.js"; import {assertSafeDish,cartSummary,travelMinutes,addSafeDishToCart,isSafeDish} from "./safety/commerce.js"; import {installAgentRoute} from "./agent/route.js";
+import {User,Restaurant,Dish,Cart,Order,Confirmation} from "./models/index.js"; import {assertSafeDish,cartSummary,travelMinutes,addSafeDishToCart,isSafeDish,normalizeAllergen} from "./safety/commerce.js"; import {installAgentRoute} from "./agent/route.js";
 const app=express(); app.use(cors({origin:process.env.FRONTEND_URL?process.env.FRONTEND_URL.split(","):process.env.NODE_ENV==="production"?[]:true})); app.use(express.json({limit:"1mb"}));
 if(process.env.NODE_ENV==="production"&&!process.env.JWT_SECRET)throw new Error("JWT_SECRET must be configured in production");const secret=process.env.JWT_SECRET||"development-only-change-this-secret"; const profileSchema=z.object({diet:z.enum(["veg","nonveg","jain","eggetarian"]),allergens:z.array(z.string()).default([]),city:z.string().min(1),budget:z.number().positive().max(100000),address:z.string().optional(),lat:z.number().min(-90).max(90).optional(),lng:z.number().min(-180).max(180).optional()});
 function token(id:string){return jwt.sign({sub:id},secret,{expiresIn:"7d"});}
@@ -10,8 +10,42 @@ app.post("/api/eval/token",async(req,res)=>{try{const profile=profileSchema.pars
 app.post("/api/auth/signup",async(req,res)=>{try{const p=profileSchema.parse(req.body.profile);const email=z.string().email().parse(req.body.email);const password=z.string().min(8).parse(req.body.password);const user=await User.create({email,passwordHash:await bcrypt.hash(password,12),profile:p});res.status(201).json({token:token(String(user._id)),profile:user.profile});}catch(e:any){res.status(400).json({error:e.message});}});
 app.post("/api/auth/login",async(req,res)=>{const u=await User.findOne({email:req.body.email});if(!u||!u.passwordHash||!await bcrypt.compare(req.body.password,u.passwordHash))return res.status(401).json({error:"Invalid email or password"});res.json({token:token(String(u._id)),profile:u.profile});});
 app.get("/api/profile",auth, (req:any,res)=>res.json(req.user.profile)); app.put("/api/profile",auth,async(req:any,res)=>{try{req.user.profile=profileSchema.parse(req.body);await req.user.save();res.json(req.user.profile);}catch(e:any){res.status(400).json({error:e.message});}});
-app.get("/api/restaurants",auth,async(req:any,res:any)=>{try{const esc=(v:string)=>v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");const q:any={available:{$ne:false},is_open:true};const city=String(req.query.city||req.user.profile.city);q.city=new RegExp(`^${esc(city)}$`,"i");if(req.query.cuisine)q.cuisine=new RegExp(esc(String(req.query.cuisine)),"i");const rating=Number(req.query.minRating||req.query.rating||0);if(rating)q.rating={$gte:rating};let items:any[]=await Restaurant.find(q).limit(200);const dq:any={};if(req.query.vegetarian==="true")dq.veg_type="veg";if(req.query.jain==="true")dq.jain_friendly=true;const budget=Number(req.query.maxPrice||req.query.budget||req.user.profile.budget);if(Number.isFinite(budget))dq.price={$lte:Math.min(budget,req.user.profile.budget)};if(Object.keys(dq).length){const ids=await Dish.distinct("restaurant_id",dq);items=items.filter(r=>ids.includes(r._id));}if(req.query.maxEta){const max=Number(req.query.maxEta),kept=[];for(const r of items){const d:any=await Dish.findOne({$or:[{restaurant_id:r._id},{restaurantId:r._id}]}).sort({prep_minutes:1});if((d?.prep_minutes||0)+travelMinutes(r,req.user.profile)<=max)kept.push(r);}items=kept;}const safeRestaurants=[];for(const r of items){const dishes=await Dish.find({$or:[{restaurant_id:r._id},{restaurantId:r._id}]});if(dishes.some(d=>isSafeDish(d,req.user.profile)))safeRestaurants.push(r);}res.json(safeRestaurants);}catch(e:any){res.status(400).json({error:e.message});}});
+app.get("/api/restaurants",auth,async(req:any,res:any)=>{
+ try{
+  const escape=(value:string)=>value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const query:any={available:{$ne:false},is_open:true};
+  const city=String(req.query.city||req.user.profile.city);query.city=new RegExp(`^${escape(city)}$`,"i");
+  if(req.query.cuisine)query.cuisine=new RegExp(escape(String(req.query.cuisine)),"i");
+  const rating=Number(req.query.minRating||req.query.rating||0);if(rating)query.rating={$gte:rating};
+  const restaurants=await Restaurant.find(query).limit(200);const results:any[]=[];
+  const budget=Math.min(Number(req.query.maxPrice||req.query.budget||req.user.profile.budget),req.user.profile.budget);
+  for(const restaurant of restaurants){
+   const dishes=await Dish.find({$or:[{restaurant_id:restaurant._id},{restaurantId:restaurant._id}]});
+   const safe=dishes.filter(d=>isSafeDish(d,req.user.profile)&&d.price+Math.round(d.price*.05)<=budget&&(!(req.query.vegetarian==="true")||d.veg_type==="veg")&&(!(req.query.jain==="true")||d.jain_friendly===true));
+   if(!safe.length)continue;
+   const eta=Math.min(...safe.map(d=>(d.prep_minutes||d.preparationMinutes||0)+travelMinutes(restaurant,req.user.profile)));
+   if(req.query.maxEta&&eta>Number(req.query.maxEta))continue;
+   const value=restaurant.toObject();value.deliveryEtaMinutes=eta;results.push(value);
+  }
+  res.json(results);
+ }catch(e:any){res.status(400).json({error:e.message});}
+});
 app.get("/api/restaurants/:id/menu",auth,async(req:any,res:any)=>{const rest=await Restaurant.findById(req.params.id);if(!rest)return res.status(404).json({error:"Restaurant not found"});const q:any={$or:[{restaurant_id:req.params.id},{restaurantId:req.params.id}],available:{$ne:false}};if(req.query.maxPrice)q.price={$lte:Number(req.query.maxPrice)};if(req.query.vegetarian==="true")q.veg_type="veg";if(req.query.jain==="true")q.jain_friendly=true;if(req.query.spiceLevel)q.spice_level=Number(req.query.spiceLevel);const items:any[]=await Dish.find(q);const blocked=String(req.query.excludeAllergens||"").split(",").map((x:string)=>x.trim().toLowerCase()).filter(Boolean);res.json(items.filter(d=>isSafeDish(d,req.user.profile)&&(!blocked.length||Array.isArray(d.allergens)&&!d.allergens.some((a:string)=>blocked.includes(a.toLowerCase())))));});
+app.get("/api/dishes",auth,async(req:any,res:any)=>{
+ try{
+  const clauses:any[]=[{available:{$ne:false}}];const text=String(req.query.q||req.query.search||"").trim();
+  if(text){const escaped=text.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");clauses.push({name:new RegExp(escaped,"i")});}
+  const query:any={};if(req.query.restaurantId)clauses.push({$or:[{restaurant_id:String(req.query.restaurantId)},{restaurantId:String(req.query.restaurantId)}]});
+  if(req.query.minPrice||req.query.maxPrice)query.price={...(req.query.minPrice?{$gte:Number(req.query.minPrice)}:{}),...(req.query.maxPrice?{$lte:Number(req.query.maxPrice)}:{})};
+  if(Object.keys(query).length)clauses.push(query);
+  if(req.query.vegetarian==="true")clauses.push({veg_type:"veg"});if(req.query.jain==="true")clauses.push({jain_friendly:true});
+  if(req.query.spiceLevel)clauses.push({spice_level:Number(req.query.spiceLevel)});if(req.query.minSpice)clauses.push({spice_level:{$gte:Number(req.query.minSpice)}});if(req.query.maxSpice)clauses.push({spice_level:{$lte:Number(req.query.maxSpice)}});
+  if(req.query.cuisine||req.query.city){const rq:any={};if(req.query.city)rq.city=new RegExp(`^${String(req.query.city).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}$`,"i");if(req.query.cuisine)rq.cuisine=new RegExp(String(req.query.cuisine).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i");const ids=await Restaurant.distinct("_id",rq);clauses.push({$or:[{restaurant_id:{$in:ids}},{restaurantId:{$in:ids}}]});}
+  const rows:any[]=await Dish.find({$and:clauses}).limit(300);const explicit=String(req.query.excludeAllergens||"").split(",").map((x:string)=>normalizeAllergen(x)).filter(Boolean);const result:any[]=[];
+  for(const dish of rows){if(!isSafeDish(dish,req.user.profile))continue;if(explicit.length&&dish.allergens.some((a:string)=>explicit.includes(normalizeAllergen(a))))continue;const restaurant:any=await Restaurant.findById(dish.restaurant_id||dish.restaurantId);if(!restaurant||restaurant.available===false||!(restaurant.is_open??restaurant.isOpen))continue;const eta=(dish.prep_minutes||dish.preparationMinutes||0)+travelMinutes(restaurant,req.user.profile);if(req.query.maxEta&&eta>Number(req.query.maxEta))continue;result.push({...dish.toObject(),restaurantName:restaurant.name,deliveryEtaMinutes:eta});}
+  res.json(result);
+ }catch(e:any){res.status(400).json({error:e.message});}
+});
 app.get("/api/cart",auth,async(req:any,res)=>{try{const x=await cartSummary(String(req.user._id),req.user.profile);res.json({restaurantId:x.restaurantId,items:x.lines,subtotal:x.subtotal,charges:x.charges,total:x.total,etaMinutes:x.etaMinutes});}catch(e:any){if(e.message==="Cart is empty")return res.json({items:[],subtotal:0,charges:0,total:0});res.status(400).json({error:e.message});}});
 app.post("/api/cart/items",auth,async(req:any,res)=>{try{const id=z.string().min(1).parse(req.body.dishId),quantity=z.number().int().min(1).max(20).default(1).parse(req.body.quantity??1);const dish:any=await Dish.findById(id);if(!dish)return res.status(404).json({error:"Dish not found"});await addSafeDishToCart(req.user,dish,quantity);res.json({ok:true});}catch(e:any){res.status(400).json({error:e.message});}});
 app.delete("/api/cart/items/:id",auth,async(req:any,res)=>{const cart=await Cart.findOne({userId:req.user._id});if(cart){cart.items=cart.items.filter((x:any)=>x.dishId!==req.params.id) as any;await cart.save();}res.json({ok:true});});
@@ -29,14 +63,3 @@ app.use((err:any,_req:any,res:any,_next:any)=>{console.error("request_error",err
 const steps=["ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"];setInterval(async()=>{try{const ms=Number(process.env.SIMULATOR_INTERVAL_MS||15000);for(const status of steps){const o:any=await Order.findOneAndUpdate({status:steps[steps.indexOf(status)-1]||"PLACED",updatedAt:{$lte:new Date(Date.now()-ms)}},{$set:{status,updatedAt:new Date()}},{returnDocument:"after"});if(o)break;}}catch(e){console.error("simulator_error",e);}},Math.max(3000,Number(process.env.SIMULATOR_INTERVAL_MS||15000)));
 async function main(){await mongoose.connect(process.env.MONGODB_URI||"mongodb://127.0.0.1:27017/twiggy_genie");const port=Number(process.env.PORT||3000);app.listen(port,()=>console.log(`Twiggy API listening on ${port}`));}
 if(process.env.NODE_ENV!=="test")void main(); export {app,preview,place};
-
-
-
-
-
-
-
-
-
-
-

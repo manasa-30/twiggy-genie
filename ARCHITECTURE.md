@@ -7,7 +7,7 @@ flowchart LR
   UI[React Genie] --> API[Express Commerce API]
   UI --> Agent[Streaming Agent Route]
   Assistant[External MCP Client] --> MCP[Streamable HTTP MCP Server]
-  Agent --> Guard[Commerce Safety Services]
+  Agent -->|MCP Streamable HTTP + user bearer token| MCP
   MCP --> Guard
   API --> Guard
   Guard --> DB[(MongoDB)]
@@ -40,7 +40,7 @@ Safety runs at add-to-cart and again at preview/placement. User preferences cann
 
 ## Boundaries and limitations
 
-MCP operations and REST operations share MongoDB models and commerce checks. The UI can use a configured OpenAI-compatible streaming tool-calling route. Its tool operations apply the same backend commerce guards; without a configured key the client uses the deterministic fallback. The simulator advances order states at a configurable interval. ETA is preparation time plus a documented 25-minute baseline travel estimate until customer delivery coordinates are available.
+MCP operations and REST operations share MongoDB models and commerce checks. The UI can use a configured OpenAI-compatible streaming tool-calling route. The agent calls the MCP server over Streamable HTTP and forwards the authenticated user bearer token, so agent operations pass through the same MCP and commerce guards. Without a configured key the client uses the deterministic fallback, which supports constraint filtering, cart edits and confirmation. The simulator advances order states at a configurable interval. ETA is dish preparation time plus distance-based travel and a five-minute handoff, using profile coordinates or the documented city center for supported cities.
 
 
 
