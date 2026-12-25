@@ -9,8 +9,8 @@
   "averageToolCalls": null,
   "averageLatencyMs": null,
   "estimatedApiCost": null,
-  "costNote": "Provider usage/cost is not returned by the configured compatible streaming endpoint; cost is not estimated.",
-  "note": "Runs the actual configured Genie streaming endpoint with fresh evaluation users for the first 25 provided intents. Cases blocked by missing LLM configuration or unavailable services are marked not_run. This agent route uses the same backend commerce guards; independent MCP protocol tests should also be run with the MCP Inspector.",
+  "costNote": "Set LLM_INPUT_PRICE_PER_1M and LLM_OUTPUT_PRICE_PER_1M for a rough USD estimate; token usage is recorded when the provider returns it.",
+  "note": "Runs the configured Genie streaming endpoint for the first 25 supplied intents using a fresh evaluation user for each case. Missing provider configuration or service failures are marked not_run. No order is placed without confirmation.",
   "results": [
     {
       "id": 1,
