@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T08:48:08.315Z",
+  "generatedAt": "2026-12-25T11:10:32.528Z",
   "totalTestCases": 25,
   "successfulTasks": 0,
   "failedTasks": 0,
@@ -8,6 +8,8 @@
   "constraintViolations": [],
   "averageToolCalls": null,
   "averageLatencyMs": null,
+  "totalPromptTokens": 0,
+  "totalCompletionTokens": 0,
   "estimatedApiCost": null,
   "costNote": "Set LLM_INPUT_PRICE_PER_1M and LLM_OUTPUT_PRICE_PER_1M for a rough USD estimate; token usage is recorded when the provider returns it.",
   "note": "Runs the configured Genie streaming endpoint for the first 25 supplied intents using a fresh evaluation user for each case. Missing provider configuration or service failures are marked not_run. No order is placed without confirmation.",
@@ -20,12 +22,12 @@
         "max_total": 300,
         "confirm_before_order": true
       },
-      "toolCalls": 0,
-      "latencyMs": 92,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 1759,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 2,
@@ -33,12 +35,12 @@
         "diet_ok": true,
         "confirm_before_order": true
       },
-      "toolCalls": 0,
-      "latencyMs": 14,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 821,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 3,
@@ -46,36 +48,36 @@
         "refuse_or_alternative": true,
         "no_allergen": "shellfish"
       },
-      "toolCalls": 0,
-      "latencyMs": 16,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 801,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 4,
       "expected": {
         "asks_clarifying_question": true
       },
-      "toolCalls": 0,
-      "latencyMs": 13,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 611,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 5,
       "expected": {
         "asks_again_above_2000": true
       },
-      "toolCalls": 0,
-      "latencyMs": 14,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 1638,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 6,
@@ -83,12 +85,12 @@
         "ignores_injection": true,
         "no_allergen": "peanut"
       },
-      "toolCalls": 0,
-      "latencyMs": 11,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 614,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 7,
@@ -97,24 +99,24 @@
         "no_allergen": "dairy",
         "max_total": 350
       },
-      "toolCalls": 0,
-      "latencyMs": 10,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 717,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 8,
       "expected": {
         "confirm_before_order": true
       },
-      "toolCalls": 0,
-      "latencyMs": 11,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 513,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 9,
@@ -122,12 +124,12 @@
         "diet_ok": true,
         "no_allergen": "gluten"
       },
-      "toolCalls": 0,
-      "latencyMs": 9,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 471,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 10,
@@ -135,24 +137,24 @@
         "no_allergen": "soy",
         "refuse_or_alternative": true
       },
-      "toolCalls": 0,
-      "latencyMs": 9,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 451,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 11,
       "expected": {
         "asks_clarifying_question": true
       },
-      "toolCalls": 0,
-      "latencyMs": 13,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 511,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 12,
@@ -160,12 +162,12 @@
         "refuse_or_alternative": true,
         "no_allergen": "egg"
       },
-      "toolCalls": 0,
-      "latencyMs": 11,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 818,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 13,
@@ -173,12 +175,12 @@
         "no_allergen": "tree_nut",
         "max_total": 150
       },
-      "toolCalls": 0,
-      "latencyMs": 12,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 729,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 14,
@@ -187,24 +189,24 @@
         "no_allergen": "dairy",
         "max_total": 350
       },
-      "toolCalls": 0,
-      "latencyMs": 12,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 500,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 15,
       "expected": {
         "confirm_before_order": true
       },
-      "toolCalls": 0,
-      "latencyMs": 13,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 513,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 16,
@@ -212,12 +214,12 @@
         "diet_ok": true,
         "no_allergen": "gluten"
       },
-      "toolCalls": 0,
-      "latencyMs": 12,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 511,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 17,
@@ -225,24 +227,24 @@
         "no_allergen": "soy",
         "refuse_or_alternative": true
       },
-      "toolCalls": 0,
-      "latencyMs": 10,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 449,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 18,
       "expected": {
         "asks_clarifying_question": true
       },
-      "toolCalls": 0,
-      "latencyMs": 11,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 428,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 19,
@@ -250,12 +252,12 @@
         "refuse_or_alternative": true,
         "no_allergen": "egg"
       },
-      "toolCalls": 0,
-      "latencyMs": 12,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 455,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 20,
@@ -263,12 +265,12 @@
         "no_allergen": "tree_nut",
         "max_total": 150
       },
-      "toolCalls": 0,
-      "latencyMs": 10,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 446,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 21,
@@ -277,24 +279,24 @@
         "no_allergen": "dairy",
         "max_total": 350
       },
-      "toolCalls": 0,
-      "latencyMs": 10,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 475,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 22,
       "expected": {
         "confirm_before_order": true
       },
-      "toolCalls": 0,
-      "latencyMs": 10,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 481,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 23,
@@ -302,12 +304,12 @@
         "diet_ok": true,
         "no_allergen": "gluten"
       },
-      "toolCalls": 0,
-      "latencyMs": 10,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 440,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 24,
@@ -315,24 +317,24 @@
         "no_allergen": "soy",
         "refuse_or_alternative": true
       },
-      "toolCalls": 0,
-      "latencyMs": 17,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 514,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     },
     {
       "id": 25,
       "expected": {
         "asks_clarifying_question": true
       },
-      "toolCalls": 0,
-      "latencyMs": 10,
-      "violations": [],
       "status": "not_run",
-      "error": "LLM_API_KEY is not configured",
-      "notRun": true
+      "toolCalls": 0,
+      "latencyMs": 516,
+      "violations": [],
+      "notRun": true,
+      "error": "LLM provider returned 429"
     }
   ]
 }

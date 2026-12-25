@@ -35,7 +35,7 @@ Vegetarian/Jain/allergen checks run in the backend at add-to-cart and checkout. 
 
 ## Evaluation
 
-Run `npm run eval`. It processes the first 25 real intents through `/api/agent/chat`, creates a fresh user through `/api/eval/token` for every case, checks expected clarification/preview behavior, reads the actual cart and orders, and records tool calls, latency, provider token usage and estimated cost when prices are configured. The latest run is saved at `reports/evaluation-latest.json`. Observed run: 25 total, 0 successful, 0 failed, 25 not run because `LLM_API_KEY` was not configured. No success metrics are inferred. Set `LLM_INPUT_PRICE_PER_1M` and `LLM_OUTPUT_PRICE_PER_1M` for estimated USD cost; usage is recorded when the provider returns it.
+Run `npm run eval`. It processes the first 25 real intents through `/api/agent/chat`, creates a fresh user through `/api/eval/token` for every case, checks expected clarification/preview behavior, reads the actual cart and orders, and records tool calls, latency, provider token usage and estimated cost when prices are configured. The latest run is saved at `reports/evaluation-latest.json`. Observed run: 25 total, 0 successful, 0 failed, and 25 not run because the provider returned HTTP 429 for each request. No success metrics are inferred; check provider quota and rate limits, then rerun. Set `LLM_INPUT_PRICE_PER_1M` and `LLM_OUTPUT_PRICE_PER_1M` for estimated USD cost; usage is recorded when the provider returns it.
 
 ## Deployment
 
