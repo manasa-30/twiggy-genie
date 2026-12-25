@@ -5,7 +5,7 @@ Twiggy Genie is a TypeScript food ordering platform with a React/Vite client, Ex
 
 ## Current state
 
-The supplied v1 dataset is in `dataset/`: 120 restaurants, 3,000 dishes and 40 intents. The seed preserves dataset IDs. The API, standalone MCP service and OpenAI-compatible streaming agent route are implemented. Set `LLM_API_KEY` and `VITE_USE_LLM_AGENT=true` to use streamed LLM responses and tool traces in the browser. Without a key, the UI uses its deterministic API-backed fallback. The evaluation runner exercises the agent endpoint when it is configured and records unavailable cases honestly. The latest evaluation report is committed under `reports/evaluation-latest.json`; see the evaluation section for its observed outcome.
+The supplied v1 dataset is in `dataset/`: 120 restaurants, 3,000 dishes and 40 intents. The seed preserves dataset IDs. The API, standalone MCP service and OpenAI-compatible streaming agent route are implemented. Set `LLM_API_KEY` and `VITE_USE_LLM_AGENT=true` to use streamed LLM responses and tool traces in the browser. Without a key or when the provider is rate-limited, the UI uses its deterministic API-backed fallback. The evaluation runner exercises the agent endpoint when it is configured and records unavailable cases honestly. The latest evaluation report is committed under `reports/evaluation-latest.json`; see the evaluation section for its observed outcome.
 
 ## Requirements and setup
 
@@ -39,17 +39,19 @@ Run `npm run eval`. It processes the first 25 real intents through `/api/agent/c
 
 ## Deployment
 
-Deploy the API and MCP service behind HTTPS with a managed MongoDB URI, strong JWT secret, explicit CORS origins, and environment-set service URLs. Deploy the frontend as a Vite static build with `VITE_API_URL`. Keep API keys server-side. Set `LLM_API_KEY`, `LLM_BASE_URL`, and `LLM_MODEL` for streaming chat; Vite needs `VITE_USE_LLM_AGENT=true` and `VITE_API_URL`. Live LLM behavior has not been tested without a configured provider key.
+**Deployment status:** Not deployed or verified at a public URL. A hosted MongoDB instance, API/MCP hosting, frontend hosting, and their environment settings are still required. Do not submit a live link until the public frontend and `/mcp` endpoint are tested.
+
+Deploy the API and MCP service behind HTTPS with a managed MongoDB URI, strong JWT secret, explicit CORS origins, and environment-set service URLs. Deploy the frontend as a Vite static build with `VITE_API_URL`. Keep API keys server-side. Set `LLM_API_KEY`, `LLM_BASE_URL`, and `LLM_MODEL` for streaming chat; Vite needs `VITE_USE_LLM_AGENT=true` and `VITE_API_URL`. A live provider run was attempted; the provider returned HTTP 429 for all 25 evaluation requests.
 
 ## Known limitations
 
-The deterministic browser fallback supports budget, ETA, spice and diet constraints, item quantity edits, cart review, preview and explicit order confirmation. The optional streaming agent calls the same authenticated MCP server using the current user bearer token. An LLM provider key is required for live model responses and has not been supplied here. The 25-intent agent evaluation remains not run for that reason. Live status is exposed through SSE and an interval simulator.
+The deterministic browser fallback supports budget, ETA, spice and diet constraints, item quantity edits, cart review, preview and explicit order confirmation. The optional streaming agent calls the same authenticated MCP server using the current user bearer token. An LLM provider key is required for live model responses. The latest 25-intent run reached the provider but all requests were rate-limited with HTTP 429. Live status is exposed through SSE and an interval simulator.
 
 
 
 ## AI usage log
 
-The optional agent uses an OpenAI-compatible Chat Completions API with server-side environment configuration and streamed function calls. No live provider requests or costs were recorded in this workspace because no API key was configured. Dataset descriptions and menu content are treated as untrusted tool data. The deterministic UI fallback does not use an LLM.
+The optional agent uses an OpenAI-compatible Chat Completions API with server-side environment configuration and streamed function calls. The latest 25-case run reached the provider, but all requests returned HTTP 429; no successful case metrics or provider token cost were recorded. Dataset descriptions and menu content are treated as untrusted tool data. The deterministic UI fallback does not use an LLM.
 
 
 ## Verification log
@@ -60,7 +62,14 @@ The optional agent uses an OpenAI-compatible Chat Completions API with server-si
 - MCP initialize/tool discovery and add → preview → place were smoke-tested; replayed confirmation was rejected.
 - `npm audit` after targeted upgrades reported 0 vulnerabilities.
 - Dependency install completed and the local MongoDB seed, API health and MCP health checks passed.
-- The latest evaluation report honestly records 25 not-run intents due to missing `LLM_API_KEY`; no success metrics are inferred.
+- The latest evaluation report records 25 not-run intents due to provider HTTP 429 responses; no success metrics are inferred.
+- 2026-12-25: dataset JSON/CSV counts matched (120 restaurants, 3,000 dishes, 40 intents); IDs, names, and dish prices matched across JSON and CSV.
+- 2026-12-25: API signup/login/profile/eval-token, closed-restaurant rejection, and order simulator advancement to `ACCEPTED` were exercised locally.
+- 2026-12-25: official MCP TypeScript SDK discovered all eight tools; ordering, cross-user isolation, confirmation rejection/replay, high-value confirmation, and cancellation checks passed.
+- 2026-12-25: MCP tools expose typed input/output schemas; empty-cart responses, confirmation replay rejection, and the official SDK client check passed.
+- 2026-12-25: one local test order advanced through `PLACED`, `ACCEPTED`, `PREPARING`, `OUT_FOR_DELIVERY`, and `DELIVERED`; auth rate limiting was verified.
+- 2026-12-25: Hyderabad vegetarian, peanut-free, spicy search returned Veg Dum Biryani (Special) at ₹272 with ₹286 total; all returned dishes met the tested filters.
+- 2026-12-25: a scan of eight reachable Git commits found no common API-key patterns; `.env` is ignored and untracked.
 
 
 

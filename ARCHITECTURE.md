@@ -40,7 +40,7 @@ Safety runs at add-to-cart and again at preview/placement. User preferences cann
 
 ## Boundaries and limitations
 
-MCP operations and REST operations share MongoDB models and commerce checks. The UI can use a configured OpenAI-compatible streaming tool-calling route. The agent calls the MCP server over Streamable HTTP and forwards the authenticated user bearer token, so agent operations pass through the same MCP and commerce guards. Without a configured key the client uses the deterministic fallback, which supports constraint filtering, cart edits and confirmation. The simulator advances order states at a configurable interval. ETA is dish preparation time plus distance-based travel and a five-minute handoff, using profile coordinates or the documented city center for supported cities.
+MCP operations and REST operations share MongoDB models and commerce checks. The UI can use a configured OpenAI-compatible streaming tool-calling route. The agent calls the MCP server over Streamable HTTP and forwards the authenticated user bearer token, so agent operations pass through the same MCP and commerce guards. Without a configured key or when the provider is rate-limited, the client uses the deterministic fallback, which supports constraint filtering, cart edits and confirmation. Auth, evaluation-token, agent, and MCP endpoints have per-process request limits; production deployments with multiple replicas should move these limits to a shared store. The simulator advances order states at a configurable interval. ETA is dish preparation time plus distance-based travel and a five-minute handoff, using profile coordinates or the documented city center for supported cities.
 
 
 
