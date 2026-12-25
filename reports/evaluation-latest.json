@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T11:10:32.528Z",
+  "generatedAt": "2026-12-25T11:14:57.641Z",
   "totalTestCases": 25,
   "successfulTasks": 0,
   "failedTasks": 0,
@@ -24,7 +24,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 1759,
+      "latencyMs": 1066,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -37,7 +37,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 821,
+      "latencyMs": 565,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -50,7 +50,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 801,
+      "latencyMs": 601,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -62,7 +62,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 611,
+      "latencyMs": 526,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -74,7 +74,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 1638,
+      "latencyMs": 489,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -87,7 +87,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 614,
+      "latencyMs": 459,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -101,7 +101,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 717,
+      "latencyMs": 584,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -113,7 +113,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 513,
+      "latencyMs": 522,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -126,7 +126,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 471,
+      "latencyMs": 483,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -139,7 +139,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 451,
+      "latencyMs": 505,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -151,7 +151,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 511,
+      "latencyMs": 482,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -164,7 +164,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 818,
+      "latencyMs": 670,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -177,7 +177,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 729,
+      "latencyMs": 614,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -191,7 +191,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 500,
+      "latencyMs": 520,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -203,7 +203,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 513,
+      "latencyMs": 709,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -216,7 +216,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 511,
+      "latencyMs": 451,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -229,7 +229,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 449,
+      "latencyMs": 572,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -241,7 +241,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 428,
+      "latencyMs": 458,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -254,7 +254,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 455,
+      "latencyMs": 464,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -267,7 +267,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 446,
+      "latencyMs": 521,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -281,7 +281,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 475,
+      "latencyMs": 607,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -293,7 +293,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 481,
+      "latencyMs": 510,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -306,7 +306,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 440,
+      "latencyMs": 512,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -319,7 +319,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 514,
+      "latencyMs": 614,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
@@ -331,7 +331,7 @@
       },
       "status": "not_run",
       "toolCalls": 0,
-      "latencyMs": 516,
+      "latencyMs": 615,
       "violations": [],
       "notRun": true,
       "error": "LLM provider returned 429"
