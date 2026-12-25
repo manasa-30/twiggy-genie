@@ -15,7 +15,7 @@ services:
         sync: false
       - key: FRONTEND_URL
         fromService:
-          type: static
+          type: web
           name: twiggy-genie-web
           envVarKey: RENDER_EXTERNAL_URL
       - key: MCP_SERVER_HOST
