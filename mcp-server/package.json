@@ -1,0 +1,1 @@
+{"name":"@twiggy/mcp-server","private":true,"type":"module","scripts":{"dev":"tsx watch ../backend/src/mcp-server.ts","start":"tsx ../backend/src/mcp-server.ts"},"dependencies":{"@modelcontextprotocol/sdk":"^1.12.1","tsx":"^4.19.3"}}

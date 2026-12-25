@@ -1,0 +1,14 @@
+node_modules/
+.env
+backend/dist/
+frontend/dist/
+.mongodb-data/
+.mongodb.log
+.api.log
+.api-error.log
+.mcp.log
+.mcp-error.log
+.web.log
+.web-error.log
+.dataset-inspect/
+*.tsbuildinfo
