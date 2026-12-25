@@ -99,4 +99,5 @@ function build(user:any){
 }
 app.post("/mcp",async(req:any,res:any)=>{try{const user=await getUser(req);const transport=new StreamableHTTPServerTransport({sessionIdGenerator:undefined});await build(user).connect(transport);await transport.handleRequest(req,res,req.body);}catch(error:any){res.status(401).json({error:error.message});}});
 app.get("/health",(_req,res)=>res.json({ok:true}));
-app.listen(Number(process.env.MCP_PORT||3001),()=>console.log("MCP server listening"));
+const port=Number(process.env.NODE_ENV==="production"?(process.env.PORT||process.env.MCP_PORT||3001):(process.env.MCP_PORT||3001));
+app.listen(port,"0.0.0.0",()=>console.log(`MCP server listening on ${port}`));

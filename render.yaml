@@ -1,0 +1,70 @@
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build --workspace backend
+    startCommand: npm run start --workspace backend
+    initialDeployHook: npm run seed --workspace backend
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - fromGroup: twiggy-genie-shared
+      - key: MONGODB_URI
+        sync: false
+      - key: FRONTEND_URL
+        fromService:
+          type: static
+          name: twiggy-genie-web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: MCP_SERVER_HOST
+        fromService:
+          type: web
+          name: twiggy-genie-mcp
+          property: host
+      - key: MCP_SERVER_PORT
+        fromService:
+          type: web
+          name: twiggy-genie-mcp
+          property: port
+      - key: LLM_BASE_URL
+        value: https://api.openai.com/v1
+      - key: LLM_MODEL
+        value: gpt-4o-mini
+      - key: SIMULATOR_INTERVAL_MS
+        value: "15000"
+
+  - type: web
+    name: twiggy-genie-mcp
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build --workspace backend
+    startCommand: node backend/dist/mcp-server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - fromGroup: twiggy-genie-shared
+      - key: MONGODB_URI
+        sync: false
+
+  - type: web
+    name: twiggy-genie-web
+    runtime: static
+    buildCommand: npm ci --include=dev && npm run build --workspace frontend
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: twiggy-genie-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: VITE_USE_LLM_AGENT
+        value: "true"
+
+envVarGroups:
+  - name: twiggy-genie-shared
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true

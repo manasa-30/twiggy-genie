@@ -4,7 +4,8 @@ import "./style.css";
 
 type Cart = {items:any[];subtotal:number;charges:number;total:number;etaMinutes?:number};
 type PendingPreview = {id:string;total:number};
-const API = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const configuredApi = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API = /^https?:\/\//i.test(configuredApi) ? configuredApi : `https://${configuredApi}`;
 const normalizeAllergen = (value:string) => value.toLowerCase().replace(/_/g," ").trim().replace(/s$/i,"");
 
 function App(){

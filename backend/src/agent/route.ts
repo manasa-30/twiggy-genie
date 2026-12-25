@@ -14,7 +14,8 @@ let rpcId=0;
 const pendingPreview=new Map<string,string>();
 function readMcpPayload(raw:string){const line=raw.split(/\r?\n/).find(value=>value.startsWith("data: "));if(line)return JSON.parse(line.slice(6));try{return JSON.parse(raw);}catch{throw new Error("MCP server returned an unreadable response");}}
 async function callMcpTool(name:string,args:any,userToken:string,userId:string,req:any){
- const url=process.env.MCP_SERVER_URL||"http://localhost:3001/mcp";
+ const serverHost=process.env.MCP_SERVER_HOST,serverPort=process.env.MCP_SERVER_PORT||"3001";
+ const url=process.env.MCP_SERVER_URL||(serverHost?`http://${serverHost}:${serverPort}/mcp`:"http://localhost:3001/mcp");
  if(name==="place_order"){
   if(req.body.explicitConfirmation!==true)throw new Error("User confirmation is required before placement");
   if(!args.confirmation_id)args.confirmation_id=pendingPreview.get(userId);
