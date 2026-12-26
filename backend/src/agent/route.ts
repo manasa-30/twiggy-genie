@@ -169,27 +169,44 @@ async function callMcpTool(
     args.high_value_explicit_confirmation = req.body.highValueExplicitConfirmation === true;
   }
 
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${userToken}`,
-      "Content-Type": "application/json",
-      Accept: "application/json, text/event-stream",
-      "MCP-Protocol-Version": "2025-03-26"
-    },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: ++rpcId,
-      method: "tools/call",
-      params: { name, arguments: args }
-    }),
-    signal: AbortSignal.timeout(25_000)
-  });
-
-  const payload = readMcpPayload(await response.text());
-  if (!response.ok) {
-    throw new Error(payload?.error?.message || payload?.error || `MCP request failed (${response.status})`);
+  let response!: Response;
+  let rawText = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    response = await fetch(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${userToken}`,
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        "MCP-Protocol-Version": "2025-03-26"
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: ++rpcId,
+        method: "tools/call",
+        params: { name, arguments: args }
+      }),
+      signal: AbortSignal.timeout(35_000)
+    });
+    rawText = await response.text();
+    const isColdStart =
+      [502, 503, 504].includes(response.status) ||
+      (/^\s*<!doctype|^\s*<html/i.test(rawText) && !rawText.includes("data: "));
+    if (!isColdStart || attempt === 1) break;
+    await new Promise((r) => setTimeout(r, 2500));
   }
+
+  if (!response.ok) {
+    let errMsg = `MCP request failed (${response.status})`;
+    try {
+      const parsed = readMcpPayload(rawText);
+      errMsg = parsed?.error?.message || parsed?.error || errMsg;
+    } catch {
+      // non-JSON cold-start body
+    }
+    throw new Error(errMsg);
+  }
+  const payload = readMcpPayload(rawText);
   if (payload.error) {
     throw new Error(payload.error.message || "MCP tool failed");
   }
@@ -251,6 +268,42 @@ async function fetchLlmStream(
   });
 }
 
+function compactToolResultForLlm(name: string, data: any): any {
+  if (!Array.isArray(data)) return data;
+  if (name === "search_restaurants") {
+    return data
+      .slice()
+      .sort((a: any, b: any) => (b.rating || 0) - (a.rating || 0))
+      .slice(0, 8)
+      .map((r: any) => ({
+        _id: r._id,
+        name: r.name,
+        city: r.city,
+        cuisine: r.cuisine,
+        rating: r.rating,
+        price_band: r.price_band,
+        deliveryEtaMinutes: r.deliveryEtaMinutes,
+        safeDishCount: r.safeDishCount,
+        description: r.description
+      }));
+  }
+  if (name === "get_menu") {
+    return data.slice(0, 25).map((d: any) => ({
+      _id: d._id,
+      name: d.name,
+      price: d.price,
+      veg_type: d.veg_type,
+      jain_friendly: d.jain_friendly,
+      spice_level: d.spice_level,
+      allergens: d.allergens,
+      prep_minutes: d.prep_minutes,
+      deliveryEtaMinutes: d.deliveryEtaMinutes,
+      rating: d.rating
+    }));
+  }
+  return data;
+}
+
 export function installAgentRoute(app: any, auth: any) {
   app.post("/api/agent/chat", auth, async (req: any, res: any) => {
     const key = process.env.LLM_API_KEY?.trim();
@@ -307,6 +360,7 @@ export function installAgentRoute(app: any, auth: any) {
           "Also honor any stricter constraints in the user's message (vegetarian/jain/eggetarian, spice level, budget cap including 5% charges, delivery ETA, excluded allergens).",
           "Do NOT invent restaurants, dishes, prices, ratings, or delivery times. Never assume a dish is allergen-safe when allergen data is missing.",
           "When recommending dishes, briefly explain why they match the user's request (diet, spice level, allergen-free status, price, and ETA).",
+          "Be efficient with tool calls: after searching restaurants, inspect menus for the top 2-3 promising matches in parallel, then answer clearly.",
           "Before ordering, call preview_order, state restaurant, dish names, quantities, unit prices, subtotal, 5% delivery/service charges, final total, and ETA, then ask exactly: \"Would you like me to place this order?\"",
           "For orders above ₹2,000, clearly state the total exceeds ₹2,000 and request explicit additional confirmation.",
           "Never call place_order until the user explicitly confirms. Ask one clear clarifying question when essential details are missing or ambiguous."
@@ -319,7 +373,7 @@ export function installAgentRoute(app: any, auth: any) {
     const usage = { prompt_tokens: 0, completion_tokens: 0 };
 
     try {
-      for (let round = 0; round < 6; round++) {
+      for (let round = 0; round < 10; round++) {
         if (clientClosed) return;
         const roundSignal = AbortSignal.any([abortController.signal, AbortSignal.timeout(45_000)]);
         let response = await fetchLlmStream(base, key, model, messages, roundSignal, true);
@@ -431,7 +485,7 @@ export function installAgentRoute(app: any, auth: any) {
           messages.push({
             role: "tool",
             tool_call_id: call.id,
-            content: JSON.stringify(result)
+            content: JSON.stringify(compactToolResultForLlm(call.name, result))
           });
         }
       }

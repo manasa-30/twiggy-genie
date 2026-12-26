@@ -21,7 +21,7 @@ Twiggy Genie is a full-stack TypeScript food ordering platform with a React/Vite
 | Genie Frontend | Complete | Auth tabs, live cart `+/-`, tool traces, order history, SSE tracking |
 | Unit & E2E Tests | Complete | 13/13 unit tests passed; 9/9 live E2E checks passed |
 | 25-Intent LLM Evaluation | Blocked by provider quota | Latest saved run: 0 passed, 0 failed, 25 not_run (HTTP 429) |
-| Cloud Deployment | Config ready, not yet live | Fixed `render.yaml` ready for Render Blueprint + MongoDB Atlas |
+| Cloud Deployment | **Live & Verified** | 7/7 live production checks passed across Web, API, MCP & Atlas |
 
 ## Architecture overview
 
@@ -131,11 +131,12 @@ Latest verified results (2026-12-26):
 - `npm run build`: **Passed** (backend `tsc` + frontend `vite build`)
 - `npm run test --workspace backend`: **13 passed, 0 failed**
 - End-to-end local verification (MongoDB 8.3 + compiled API + compiled MCP): **9 passed, 0 failed** — covered auto-seeding (120 restaurants, 3,000 dishes), health checks, signup/duplicate 409/login/profile, restaurant search, menu & dish details, closed-restaurant blocking, `tree_nut` vs `"tree nuts"` blocking, spicy veg ≤₹300 Bengaluru search, cart CRUD, concurrent duplicate-order race prevention (`[201, 409]`), high-value (>₹2,000) double confirmation, cross-user isolation, invalid ObjectId `404`, MCP CORS/405/401/8 tools/full workflow/race prevention, and order status simulator advancement.
-- 25-intent LLM evaluation ([reports/evaluation-latest.json](./reports/evaluation-latest.json)): **0 passed, 0 failed, 25 not_run** (last run hit OpenAI HTTP `429` on all 25 requests). Check provider quota/billing and rerun `npm run eval` once resolved.
+- **Live Render production verification: 7 passed, 0 failed** — verified Web HTML & bundled `VITE_API_URL`, API `/health` (Atlas connected), MCP `/health` (Atlas connected), API CORS for exact Web origin, live auth/search (`"Mysore Masala Dosa (Regular)"` ₹272, ETA 25 min)/dish details, live MCP CORS/`405`/`401`/all 8 tools/full order workflow/replay block/cross-user isolation/cancel, and `/api/agent/chat` connectivity.
+- 25-intent LLM evaluation ([reports/evaluation-latest.json](./reports/evaluation-latest.json)): **0 passed, 0 failed, 25 not_run** (provider returned HTTP `429 credit_balance_exhausted`). Add billing credits or switch to an active OpenAI-compatible key (`LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`), then rerun `npm run eval`.
 
 ## Deployment (Render + MongoDB Atlas)
 
-**Current status:** Render Blueprint configuration in [render.yaml](./render.yaml) is fixed and ready (acyclic DAG: `twiggy-genie-mcp` ← `twiggy-genie-api` ← `twiggy-genie-web`), with auto-seeding on startup and SPA rewrite rules. **No live services are deployed yet.**
+**Current status:** **Live and verified** on Render + MongoDB Atlas (acyclic DAG: `twiggy-genie-mcp` ← `twiggy-genie-api` ← `twiggy-genie-web`), with auto-seeding on startup and SPA rewrite rules.
 
 ### Step-by-step deployment
 
@@ -154,10 +155,10 @@ Latest verified results (2026-12-26):
    - `https://<mcp-url>/health` → `{"ok":true,"service":"twiggy-genie-mcp","db":"connected"}`
    - `https://<web-url>` → run a full search → cart → preview → confirm → track flow.
 
-*Deployment URLs (update after deploying):*
-- Live App: *(pending Render deploy)*
-- Commerce API: *(pending Render deploy)*
-- MCP Server: *(pending Render deploy)*
+*Verified Live URLs:*
+- Live App (Frontend): https://twiggy-genie-web-pjck.onrender.com
+- Commerce API: https://twiggy-genie-api-lhai.onrender.com
+- MCP Server: https://twiggy-genie-mcp-drk5.onrender.com/mcp
 
 *Note:* Render free web services sleep after 15 minutes of inactivity; the first request after sleep takes ~30–60 seconds.
 
